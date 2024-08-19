@@ -1,0 +1,87 @@
+const cats = [
+  {
+    id: 'rmhy-1723349417441',
+    name: 'Marrival',
+    gender: 'm',
+    traits: [13, 13, 13, 3, 12, 14, 3],
+    isTestable: true,
+  },
+  {
+    id: 'wiyl-1723349429713',
+    name: 'Cherise',
+    gender: 'f',
+    traits: [15, 12, 15, 11, 14, 12, 2],
+    isTestable: true,
+  },
+  {
+    id: 'hous-1723349428875',
+    name: 'Lacey',
+    gender: 'f',
+    traits: [13, 12, 15, 8, 14, 14, 3],
+    isTestable: false,
+  },
+  {
+    id: 'bxhw-1723349430530',
+    name: 'Betany',
+    gender: 'f',
+    traits: [11, 12, 14, 9, 11, 12, 3],
+    isTestable: false,
+  },
+]
+
+
+const randomId = (idLength = 4) => {
+  const randomLetters = [];
+  for (let i = 0; i < idLength; i++) {
+    const char = String.fromCharCode(Math.floor(Math.random() * 26) + 97);
+    randomLetters.push(char);
+  }
+  return `${randomLetters.join('')}-${Date.now()}`;
+};
+
+const setLocalStorageKey = (key, value) => {
+  localStorage.setItem(key, JSON.stringify(value));
+};
+
+const getLocalStorageKey = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+export const getCats = (showOnlyTestable = false) => {
+  const cats = getLocalStorageKey('cats') || [];
+  return showOnlyTestable
+    ? cats.filter(cat => cat.isTestable)
+    : cats;
+};
+
+const setCats = (cats) => {
+  setLocalStorageKey('cats', cats);
+}
+
+export const addCat = (cat) => {
+  const cats = getCats();
+  cat.id = randomId();
+  cats.push(cat)
+  setCats(cats);
+}
+
+export const updateCat = (newCat) => {
+  const cats = getCats();
+  const catIdx = cats.findIndex((cat) => cat.id === newCat.id);
+  if (catIdx < 0) return;
+  cats[catIdx] = { ...cats[catIdx], ...newCat };
+  setCats(cats);
+}
+
+export const removeCat = (catId) => {
+  setCats(getCats().filter(cat => cat.id !== catId));
+}
+
+export const getCatsByGender = (gender, showOnlyTestable = false) => {
+  return getCats(showOnlyTestable).filter(cat => cat.gender === gender)
+}
