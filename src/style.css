@@ -121,6 +121,10 @@ li.cat-combo-container p {
   width: fit-content;
 }
 
+#cat-combos-list {
+  min-height: 26rem;
+}
+
 section {
   margin: 1rem 0;
   padding: 1rem;
@@ -165,4 +169,18 @@ form #cat-options {
 
 .inline-centered-buttons button {
   margin: 0;
+}
+
+#primary-cat-stats {
+  margin: 1rem auto;
+  font-size: 0.8rem;
+}
+
+#primary-cat-stats th {
+  font-weight: normal;
+}
+
+#primary-cat-stats caption {
+  font-style: italic;
+  font-size: 1.5rem !important;
 }

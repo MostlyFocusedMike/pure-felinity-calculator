@@ -1,8 +1,14 @@
 import renderCatCombos from "../render/renderCatCombos";
-import { updateCat } from "../store";
+import { updateCat, setFalseTestToNonPrimaryCats } from "../store";
 
 export default function handleChangeSelectedCats(e) {
-  const { id, checked } = e.target;
-  updateCat({ id, isTestable: checked })
+  const { id, checked, type, name: gender } = e.target;
+
+  const isPrimaryGender = type === 'radio';
+
+  isPrimaryGender
+    ? setFalseTestToNonPrimaryCats(id, gender)
+    : updateCat({ id, isTestable: checked });
+
   renderCatCombos();
 }

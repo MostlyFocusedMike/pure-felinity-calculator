@@ -1,4 +1,4 @@
-import { getCatsByGender } from "../../store";
+import { getCatsByGender, getPrimaryCat } from "../../store";
 import { calculateComboRanges } from "./calculateComboRanges";
 
 
@@ -30,7 +30,6 @@ const renderNums = (traitData) => {
 const moonDustTraits = [11, 12, 15, 5, 13, 14, 3];
 
 const renderCatCombo = (maleCat, femaleCat, idealTraits = moonDustTraits) => {
-  // const categories = ['Body type:', 'Body size:', 'Head shape:', 'Ears:', 'Nose:', 'Eyes:', 'Eye color:'];
   const combos = calculateComboRanges(maleCat, femaleCat, idealTraits);
   return /*html*/`
     <li class="cat-combo-container">
@@ -50,6 +49,8 @@ const renderCatCombo = (maleCat, femaleCat, idealTraits = moonDustTraits) => {
   `;
 }
 
+const attributes = ['Body Type', 'Body Size', 'Head Shape', 'Ears', 'Nose', 'Eyes', 'Eye Color'];
+
 export default function renderCatCombos() {
   const maleCats = getCatsByGender('m', true);
   const femaleCats = getCatsByGender('f', true);
@@ -61,9 +62,30 @@ export default function renderCatCombos() {
 
   maleCats.forEach((maleCat) => {
     femaleCats.forEach((femaleCat) => {
-      listOfCombos.insertAdjacentHTML('afterbegin', renderCatCombo(maleCat, femaleCat));
+      listOfCombos.insertAdjacentHTML('beforeend', renderCatCombo(maleCat, femaleCat));
     })
   });
 
-  parentEL.replaceChildren(listOfCombos);
+  const primaryCat = getPrimaryCat();
+  const primaryCatStats = document.createElement('table');
+
+  if (primaryCat) {
+    primaryCatStats.id = 'primary-cat-stats';
+
+    primaryCatStats.innerHTML = /*html*/`
+      <caption>${primaryCat.name}</caption>
+      <thead>
+        <tr>
+          ${attributes.map(attr => `<th>${attr}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          ${primaryCat.traits.map(val => `<td>${val}</td>`).join('')}
+        </tr>
+      </tbody>
+    `;
+  }
+
+  parentEL.replaceChildren(primaryCatStats, listOfCombos);
 }

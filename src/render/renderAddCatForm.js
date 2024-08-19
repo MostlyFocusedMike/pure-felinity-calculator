@@ -9,7 +9,7 @@ Head shape: rounded wedge (11)
 Ears: medium size straight (6)
 Nose: medium length (15)
 Eyes: oval (12)
-Eye color: medium grey-green`
+Eye color: medium grey-green`;
 
 export default function renderAddCatForm() {
   const parentElement = document.querySelector("#add-cat-form-container")
