@@ -1,12 +1,14 @@
+import { CLEAR, SELECT } from "../constants";
 import handleChangeSelectedCats from "../events/handleChangeSelectedCats";
+import handleUpdateAllTestable from "../events/handleUpdateAllTestable";
 import { getCatsByGender } from "../store";
 
 const writeHtmlCheckbox = (cat) => {
   const { id, isTestable, name } = cat;
   return /*html*/`
   <div>
-    <input type="checkbox" id=${id} name=${id} ${cat.isTestable ? 'checked' : ''} />
-    <label for=${id}>${cat.name}</label>
+    <input type="checkbox" id=${id} name=${id} ${isTestable ? 'checked' : ''} />
+    <label for=${id}>${name}</label>
   </div>
   `;
 }
@@ -27,11 +29,19 @@ export default function renderSelectCatsForm() {
         <div class="grid-container">
           ${maleCats.map(writeHtmlCheckbox).join('')}
         </div>
+        <div class="inline-centered-buttons">
+          <button type="button" data-gender="m" data-action=${SELECT}>Select all</button>
+          <button type="button" data-gender="m" data-action=${CLEAR}>Clear all</button>
+        </div>
       </fieldset>
       <fieldset>
         <legend>Female Cats</legend>
         <div class="grid-container">
           ${femaleCats.map(writeHtmlCheckbox).join('')}
+        </div>
+        <div class="inline-centered-buttons">
+          <button type="button" data-gender="f" data-action=${SELECT}>Select all</button>
+          <button type="button" data-gender="f" data-action=${CLEAR}>Clear all</button>
         </div>
       </fieldset>
     </div>
@@ -39,4 +49,5 @@ export default function renderSelectCatsForm() {
 
   parentEl.replaceChildren(selectCatsForm);
   selectCatsForm.addEventListener('change', handleChangeSelectedCats);
+  selectCatsForm.addEventListener('click', handleUpdateAllTestable);
 }

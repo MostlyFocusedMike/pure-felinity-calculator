@@ -78,6 +78,14 @@ export const updateCat = (newCat) => {
   setCats(cats);
 }
 
+export const updateAllCatsIsTestableByGender = (gender, isTestable) => {
+  const cats = getCats();
+  cats.forEach(cat => {
+    if (cat.gender === gender) cat.isTestable = isTestable
+  });
+  setCats(cats);
+}
+
 export const removeCat = (catId) => {
   setCats(getCats().filter(cat => cat.id !== catId));
 }

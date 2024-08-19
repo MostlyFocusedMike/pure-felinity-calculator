@@ -155,3 +155,14 @@ form #cat-options {
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
 }
+
+.inline-centered-buttons {
+  display: flex;
+  margin: 1rem auto 0;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.inline-centered-buttons button {
+  margin: 0;
+}
