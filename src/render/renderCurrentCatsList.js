@@ -1,13 +1,13 @@
 import handleRemoveCat from "../events/handleRemoveCat";
 import { getCats } from "../store";
 
-const writeCatHtml = ({name, gender, traits, id}) => {
-  const [ bodyType, bodySize, headShape, ears, nose, eyes, eyeColor] = traits;
+const writeCatHtml = ({ name, gender, traits, id }) => {
+  const [bodyType, bodySize, headShape, ears, nose, eyes, eyeColor] = traits;
   return /* html*/`
     <li class="current-cat">
       <h3>${name}</h3>
       <ul>
-        <li>Gender: ${gender === 'm' ? 'Male' : 'Female' }</li>
+        <li>Gender: ${gender === 'm' ? 'Male' : 'Female'}</li>
         <li>Body type: ${bodyType}</li>
         <li>Body Size: ${bodySize}</li>
         <li>Head Shape: ${headShape}</li>

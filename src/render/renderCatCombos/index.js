@@ -1,4 +1,4 @@
-import { getCatsByGender, getPrimaryCat } from "../../store";
+import { getCatsByGender, getPrimaryCat, getPrimaryGender } from "../../store";
 import { calculateComboRanges } from "./calculateComboRanges";
 
 
@@ -12,15 +12,11 @@ const renderNums = (traitData) => {
 
   return /*html*/`<tr>
     <td>
-      ${
-        traitRange.map((traitNum, idx) => {
-          return `
-            <span class=${borderClass(idx)}>${
-              traitNum
-            }</span>${idx === traitRange.length - 1 ? '' : ','}
-          `;
-        }).join('')
-      }
+      ${traitRange.map((traitNum, idx) => {
+    return `<span class=${borderClass(idx)}>${traitNum}</span>${idx === traitRange.length - 1 ? '' : ','}`;
+  })
+      .join('')
+    }
     </td>
     <td>${traitChance}%</td>
   <tr>
@@ -29,8 +25,21 @@ const renderNums = (traitData) => {
 
 const moonDustTraits = [11, 12, 15, 5, 13, 14, 3];
 
-const renderCatCombo = (maleCat, femaleCat, idealTraits = moonDustTraits) => {
+const getCatComboData = (maleCat, femaleCat, idealTraits = moonDustTraits) => {
   const combos = calculateComboRanges(maleCat, femaleCat, idealTraits);
+
+  return {
+    maleCat,
+    femaleCat,
+    combos,
+    possibleTraits: combos.filter(combo => combo.hasTraitInRange).length,
+    lockTraits: combos.filter(combo => combo.isLockedInTrait).length,
+    points: Math.round(combos.reduce((a, v) => a + v.traitChance, 0)),
+  };
+}
+
+const renderCatComboData = (comboData) => {
+  const { maleCat, femaleCat, combos, possibleTraits, lockTraits, points } = comboData;
   return /*html*/`
     <li class="cat-combo-container">
       <h3>${maleCat.name} x ${femaleCat.name}</h3>
@@ -39,12 +48,12 @@ const renderCatCombo = (maleCat, femaleCat, idealTraits = moonDustTraits) => {
           <th>Range</th>
           <th>Chance</th>
         </tr>
-        ${ combos.map(renderNums).join('') }
+        ${combos.map(renderNums).join('')}
       </table>
 
-      <p>Possible Traits: <b>${combos.filter(combo => combo.hasTraitInRange).length}/7</b></p>
-      <p>Lock Traits: <b>${combos.filter(combo => combo.isLockedInTrait).length}/7</b></p>
-      <p>Points: <em>${Math.round(combos.reduce((a,v) => a + v.traitChance, 0))}/700</em></p>
+      <p>Possible Traits: <b>${possibleTraits}/7</b></p>
+      <p>Lock Traits: <b>${lockTraits}/7</b></p>
+      <p>Points: <em>${points}/700</em></p>
     </li>
   `;
 }
@@ -56,15 +65,34 @@ export default function renderCatCombos() {
   const femaleCats = getCatsByGender('f', true);
   const parentEL = document.querySelector('#cat-combo-container');
 
-  const listOfCombos = document.createElement('ul');
-  listOfCombos.id = 'cat-combos-list';
-  listOfCombos.classList.add('horiz-list');
+  const listOfCombosEl = document.createElement('ul');
+  listOfCombosEl.id = 'cat-combos-list';
+  listOfCombosEl.classList.add('horiz-list');
 
+  const rawCombos = [];
   maleCats.forEach((maleCat) => {
     femaleCats.forEach((femaleCat) => {
-      listOfCombos.insertAdjacentHTML('beforeend', renderCatCombo(maleCat, femaleCat));
+      rawCombos.push(getCatComboData(maleCat, femaleCat));
     })
   });
+
+  rawCombos.sort((comboA, comboB) => {
+    const nonPrimaryGender = getPrimaryGender() === 'm' ? 'femaleCat' : 'maleCat';
+    const dateSortedCatA = comboA[nonPrimaryGender].createdAt || new Date(0);
+    const dateSortedCatB = comboB[nonPrimaryGender].createdAt || new Date(0);
+    const catADate = new Date(dateSortedCatA).toLocaleDateString();
+    const catBDate = new Date(dateSortedCatB).toLocaleDateString();
+
+    if (catADate === catBDate) return (comboA.possibleTraits === comboB.possibleTraits)
+      ? comboB.points - comboA.points
+      : comboB.possibleTraits - comboA.possibleTraits
+
+    return new Date(catADate) - new Date(catBDate);
+  })
+
+  rawCombos.forEach((comboData) => {
+    listOfCombosEl.insertAdjacentHTML('beforeend', renderCatComboData(comboData));
+  })
 
   const primaryCat = getPrimaryCat();
   const primaryCatStats = document.createElement('table');
@@ -87,5 +115,5 @@ export default function renderCatCombos() {
     `;
   }
 
-  parentEL.replaceChildren(primaryCatStats, listOfCombos);
+  parentEL.replaceChildren(primaryCatStats, listOfCombosEl);
 }

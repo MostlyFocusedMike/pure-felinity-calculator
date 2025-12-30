@@ -25,6 +25,8 @@ export default function handleAddCat(e) {
 
   newCat.traits = parseTraits(newCat.traits)
   newCat.isTestable = false;
+  newCat.createdAt = new Date().toISOString()
+  console.log('newCat:', newCat);
 
   addCat(newCat);
   e.target.reset();
