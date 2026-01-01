@@ -80,14 +80,14 @@ export default function renderCatCombos() {
     const nonPrimaryGender = getPrimaryGender() === 'm' ? 'femaleCat' : 'maleCat';
     const dateSortedCatA = comboA[nonPrimaryGender].createdAt || new Date(0);
     const dateSortedCatB = comboB[nonPrimaryGender].createdAt || new Date(0);
-    const catADate = new Date(dateSortedCatA).toLocaleDateString();
-    const catBDate = new Date(dateSortedCatB).toLocaleDateString();
 
-    if (catADate === catBDate) return (comboA.possibleTraits === comboB.possibleTraits)
-      ? comboB.points - comboA.points
-      : comboB.possibleTraits - comboA.possibleTraits
+    if (comboA.possibleTraits === comboB.possibleTraits) {
+      return (comboB.points === comboA.points)
+        ? new Date(dateSortedCatA) - new Date(dateSortedCatB)
+        : comboB.points - comboA.points
+    }
 
-    return new Date(catADate) - new Date(catBDate);
+    return comboB.possibleTraits - comboA.possibleTraits
   })
 
   rawCombos.forEach((comboData) => {
